@@ -100,7 +100,6 @@ def main():
         return
 
     state = load_state()
-    changed = False
     warned = skipped = 0
     for slot in tillers:
         run_until = slot.get("run_until")
@@ -131,14 +130,12 @@ def main():
             continue
         say(slot_line, message)
         state[key] = now
-        changed = True
+        save_state(state)
         warned += 1
 
     if skipped:
         print("%d slot(s) had no expiry field - skipped." % skipped)
     print("Check done: %d slot(s), %d reminder(s) sent." % (len(tillers), warned))
-    if changed:
-        save_state(state)
 
 
 if __name__ == "__main__":

@@ -24,13 +24,13 @@ services:
           echo "Tiller Reminder script is missing from the app folder."
           exit 1
         fi
+        until python3 -c "import urllib.request; urllib.request.urlopen('http://tiller:12700/list', timeout=5)"; do
+          echo "Waiting for the tiller slot page."
+          sleep 5
+        done
         while true; do
-          if python3 /reminder/tiller_reminder.py; then
-            sleep 43200
-          else
-            echo "Tiller Reminder could not reach the engine yet; retrying in 30 seconds."
-            sleep 30
-          fi
+          python3 /reminder/tiller_reminder.py || true
+          sleep 43200
         done
     environment:
       - TZ=${TZ}
