@@ -30,8 +30,8 @@ services:
         done
         while true; do
           python3 /reminder/tiller_reminder.py
-          status=$?
-          if [ "$status" -eq 2 ]; then
+          status=$$?
+          if [ "$$status" -eq 2 ]; then
             echo "Tiller Reminder could not read the slot list; retrying in 30 seconds."
             sleep 30
           else
