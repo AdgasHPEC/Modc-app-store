@@ -110,7 +110,7 @@ def main():
         number = slot.get("number", "?")
         license = slot.get("license", "?")
         days_left = (float(run_until) - now) / 86400.0
-        expiry = datetime.fromtimestamp(float(run_until)).strftime("%a %b %d %H:%M")
+        expiry = datetime.fromtimestamp(float(run_until)).astimezone().strftime("%a %b %d %H:%M %Z")
         slot_line = "Slot %s (license %s) expires %s (%.1f days left)" % (
             number, license, expiry, days_left)
 

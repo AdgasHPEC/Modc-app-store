@@ -16,12 +16,28 @@ services:
     restart: unless-stopped
     depends_on:
       - tiller
-    command: sh -c "while true; do python3 /reminder/tiller_reminder.py || true; sleep 43200; done"
+    command:
+      - sh
+      - -c
+      - |
+        if [ ! -f /reminder/tiller_reminder.py ]; then
+          echo "Tiller Reminder script is missing from the app folder."
+          exit 1
+        fi
+        while true; do
+          if python3 /reminder/tiller_reminder.py; then
+            sleep 43200
+          else
+            echo "Tiller Reminder could not reach the engine yet; retrying in 30 seconds."
+            sleep 30
+          fi
+        done
     environment:
+      - TZ=${TZ}
       - TILLER_URL=http://tiller:12700/list
       - TILLER_STATE_FILE=/state/state.json
       - WARN_DAYS=${TILLER_REMINDER_WARN_DAYS:-3}
       - NTFY_TOPIC=${TILLER_REMINDER_TOPIC:-}
     volumes:
-      - ./reminder/tiller_reminder.py:/reminder/tiller_reminder.py:ro
+      - ./reminder:/reminder:ro
       - ${APP_DATA_DIR}/reminder-state:/state
