@@ -29,8 +29,14 @@ services:
           sleep 5
         done
         while true; do
-          python3 /reminder/tiller_reminder.py || true
-          sleep 43200
+          python3 /reminder/tiller_reminder.py
+          status=$?
+          if [ "$status" -eq 2 ]; then
+            echo "Tiller Reminder could not read the slot list; retrying in 30 seconds."
+            sleep 30
+          else
+            sleep 43200
+          fi
         done
     environment:
       - TZ=${TZ}

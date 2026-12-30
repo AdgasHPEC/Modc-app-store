@@ -26,6 +26,7 @@ import os
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime
 
@@ -33,7 +34,10 @@ TILLER_URL = os.environ.get("TILLER_URL", "http://127.0.0.1:12700/list").rstrip(
 if not TILLER_URL.endswith("/list"):
     TILLER_URL += "/list"
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
-WARN_DAYS = float(os.environ.get("WARN_DAYS", "3"))
+try:
+    WARN_DAYS = float(os.environ.get("WARN_DAYS", "3"))
+except ValueError:
+    WARN_DAYS = 3.0
 STATE_DIR = os.path.expanduser("~/.cache/tiller-reminder")
 STATE_FILE = os.environ.get("TILLER_STATE_FILE", os.path.join(STATE_DIR, "state.json"))
 TITLE = "Tiller slot expiring"
@@ -91,8 +95,12 @@ def save_state(state):
 def main():
     now = time.time()
     req = urllib.request.Request(TILLER_URL)  # /list is public - no auth
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+        print("Tiller Reminder could not read the slot list: %s" % exc)
+        sys.exit(2)
 
     tillers = data.get("tillers") or []
     if not tillers:
@@ -106,10 +114,15 @@ def main():
         if run_until is None:
             skipped += 1
             continue
+        try:
+            run_until = float(run_until)
+        except (TypeError, ValueError):
+            skipped += 1
+            continue
         number = slot.get("number", "?")
         license = slot.get("license", "?")
-        days_left = (float(run_until) - now) / 86400.0
-        expiry = datetime.fromtimestamp(float(run_until)).astimezone().strftime("%a %b %d %H:%M %Z")
+        days_left = (run_until - now) / 86400.0
+        expiry = datetime.fromtimestamp(run_until).astimezone().strftime("%a %b %d %H:%M %Z")
         slot_line = "Slot %s (license %s) expires %s (%.1f days left)" % (
             number, license, expiry, days_left)
 
