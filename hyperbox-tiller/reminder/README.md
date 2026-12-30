@@ -17,13 +17,8 @@ configure anything, that is the whole story.
 2. In ntfy, tap + and subscribe to a topic — make up a name
    only you know (like two random words plus a number). That
    name is the address; anyone who knows it can send to it.
-3. Turn it on for the reminder — set TILLER_REMINDER_TOPIC to
-   the exact topic name you picked:
-   - If the store's app settings offer a custom env place, use it.
-   - Otherwise open docker-compose.yml, find the line
-     `NTFY_TOPIC=${TILLER_REMINDER_TOPIC:-}` in the
-     tiller-reminder service, and change it to
-     `NTFY_TOPIC=your-topic-name`.
+3. Turn it on for the reminder by setting TILLER_REMINDER_TOPIC to
+   the exact topic name you picked, then restart the app.
 4. Restart the app. Within 12 hours (or sooner) the first check
    runs; a matching expiry sends the ping with slot number and
    the expiry date.

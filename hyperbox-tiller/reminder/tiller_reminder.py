@@ -80,7 +80,8 @@ def load_state():
 
 def save_state(state):
     try:
-        os.makedirs(STATE_DIR, exist_ok=True)
+        folder = os.path.dirname(STATE_FILE) or STATE_DIR
+        os.makedirs(folder, exist_ok=True)
         with open(STATE_FILE, "w") as fh:
             json.dump(state, fh)
     except Exception:

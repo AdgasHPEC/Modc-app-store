@@ -10,10 +10,17 @@ web:
   service: tiller
   port: 12700
 description: >-
-  Runs a HyperCycle tiller so an always-on machine in your data center does
-  the tilling work for your node factory, on your own hardware. Built-in
-  expiry reminder warns 3 days before a slot expires; phone pings optional
-  and free.
+  Runs HyperCycle's tiller engine so this server can do tilling work for a node factory.
+  Open the app from My Own Data Center to see the slot page. Until slots are added, that page
+  shows an empty list.
+
+  A small reminder checks the engine's public slot list every 12 hours and writes a log note
+  three days before a slot expires. Optional phone pings go to ntfy.sh only if you set
+  TILLER_REMINDER_TOPIC. The reminder holds no keys and never sends money.
+
+  The engine image is HyperCycle's published hypercycle/hyperbox-tiller:0.2.38, last updated
+  on Docker Hub on 25 April 2025. HyperCycle does not publish a software license for that
+  image or its source.
 developer: "HyperCycle"
 website: https://hypercycle.ai
 repo: https://hub.docker.com/r/hypercycle/hyperbox-tiller

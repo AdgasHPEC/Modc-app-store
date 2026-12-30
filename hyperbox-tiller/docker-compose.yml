@@ -1,28 +1,18 @@
-# HyperCycle Tiller — engine launcher + optional expiry reminder.
-# Engine: HyperCycle's official tiller image, pinned to a version, untouched.
-#   PORT=12700      the slot page port (the listing's web port)
-#   MAX_TILLERS=8   tilling slots, the engine's published default
-# Payments/licensing follow the engine's own defaults; this launcher adds
-# nothing to them. Data (slot configs + signing files) goes under the app's
-# own data folder, mounted at /container_mount like the engine expects.
-# Engine API: /list /create /get_message /update /topup.
+# HyperCycle Tiller: official engine plus an optional expiry reminder.
+# Engine image: hypercycle/hyperbox-tiller:0.2.38, last published 2025-04-25.
+# The engine license is not stated on Docker Hub or in a public source repository.
 services:
   tiller:
-    image: hypercycle/hyperbox-tiller:0.2.38
+    image: hypercycle/hyperbox-tiller:0.2.38@sha256:c976c27e5c774e70a6169e812c47755efe89efd834ff06c43807e3b816d3e21a
     restart: unless-stopped
     environment:
       - PORT=12700
       - MAX_TILLERS=8
     volumes:
-      - "${APP_DATA_DIR:-.}/data:/container_mount"
+      - ${APP_DATA_DIR}/data:/container_mount
 
-  # Optional expiry reminder (this repo's MIT script, not part of HC's
-  # engine). Reads the public slot list every 12 hours; warns 3 days before
-  # a slot expires. Silent log by default; set TILLER_REMINDER_TOPIC (see
-  # reminder/README.md) for free opt-in phone pings via ntfy. Holds no
-  # keys, moves no money.
   tiller-reminder:
-    image: python:3.12-alpine
+    image: python:3.12.16-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
     restart: unless-stopped
     depends_on:
       - tiller
@@ -34,7 +24,4 @@ services:
       - NTFY_TOPIC=${TILLER_REMINDER_TOPIC:-}
     volumes:
       - ./reminder/tiller_reminder.py:/reminder/tiller_reminder.py:ro
-      - reminder-state:/state
-
-volumes:
-  reminder-state:
+      - ${APP_DATA_DIR}/reminder-state:/state
